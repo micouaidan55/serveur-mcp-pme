@@ -171,3 +171,12 @@ async def test_reponses_a_confirmer_restent_comptees(config):
             REPONSES[("relances", "reponses")] = (ex.REPONSES, 0.001)
         b = await c.call_tool("bilan", {})
     assert "réponses de clients à confirmer : 2" in _texte(b)
+
+
+async def test_trier_email_compte_dans_le_bilan(config, tmp_path):
+    eml = tmp_path / "x.eml"
+    eml.write_text("Subject: x\n\n")
+    async with _client(config, FauxLanceur()) as c:
+        await c.call_tool("trier_email", {"chemin": str(eml)})
+        b = await c.call_tool("bilan", {})
+    assert "brouillons de réponse : 1" in _texte(b)

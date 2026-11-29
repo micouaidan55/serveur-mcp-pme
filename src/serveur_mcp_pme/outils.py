@@ -70,11 +70,14 @@ class Outils:
         return {"brouillons": str(c.brouillons), "pieces_jointes": str(c.pieces_jointes),
                 "base_factures": str(c.base_factures), "date": self.config.date.isoformat()}
 
-    def _compter_emails(self, r: dict) -> None:
+    def _compter_emails(self, r: dict, ajouter: bool = False) -> None:
+        """trier_boite remplace les compteurs ; trier_email (un seul email) les augmente."""
         mails = r["emails"]
-        self.attente["brouillons de réponse"] = sum(1 for e in mails if e.get("brouillon"))
-        self.attente["factures jointes à valider"] = sum(len(e.get("factures") or []) for e in mails)
-        self.attente["emails bloqués"] = sum(1 for e in mails if e["statut"] in rendu.ALERTES)
+        comptes = {"brouillons de réponse": sum(1 for e in mails if e.get("brouillon")),
+                   "factures jointes à valider": sum(len(e.get("factures") or []) for e in mails),
+                   "emails bloqués": sum(1 for e in mails if e["statut"] in rendu.ALERTES)}
+        for cle, n in comptes.items():
+            self.attente[cle] = (self.attente.get(cle, 0) if ajouter else 0) + n
 
     # --- outils ---
 
@@ -105,6 +108,7 @@ class Outils:
         c = self._chemins()
         r = self._appeler("trier_email", "emails", "emails",
                           {"action": "trier_email", "chemin": str(p), **self._entree_emails(c)})
+        self._compter_emails(r, ajouter=True)
         return rendu.emails(r)
 
     @_appel
