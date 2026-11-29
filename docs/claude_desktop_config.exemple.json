@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "suite-pme": {
+      "command": "/opt/homebrew/bin/uv",
+      "args": ["run", "--directory", "/chemin/vers/serveur-mcp-pme", "serveur-mcp-pme"]
+    }
+  }
+}
