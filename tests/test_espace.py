@@ -48,3 +48,21 @@ def test_espace_cree_au_premier_appel(tmp_path):
     espace.assurer(config, journal, lanceur=faux)
     espace.assurer(config, journal, lanceur=faux)
     assert len(faux.appels) == 1
+
+
+class SeedQuiVideLaBoite(FauxLanceur):
+    """Comme le vrai seed d'agent-relances : il efface les .eml de la boîte avant d'y écrire ses réponses."""
+
+    def __call__(self, config, projet, worker, entree, python=None):
+        from pathlib import Path
+        for vieux in Path(entree["boite"]).glob("*.eml"):
+            vieux.unlink()
+        (Path(entree["boite"]) / "reponse_1.eml").write_text("Subject: Re [Réf. R-00001]\n\n")
+        return super().__call__(config, projet, worker, entree, python)
+
+
+def test_le_seed_n_efface_pas_les_emails_de_demo(tmp_path):
+    config = _config(tmp_path)
+    chemins = espace.reinitialiser(config, Journal(config.journal), lanceur=SeedQuiVideLaBoite())
+    noms = {p.name for p in chemins.boite.iterdir()}
+    assert noms == {*espace.EMAILS_DEMO, "chef_atelier_pause.eml", "reponse_1.eml"}

@@ -22,6 +22,7 @@ def test_seed_puis_preparer_hors_ligne(config_reelle):
     assert {"client", "palier", "ton", "factures", "objet", "apercu", "problemes"} <= premiere.keys()
     assert resultat["a_un_humain"]  # Boulangerie Faure : trois paliers faits
     reponses, _, _ = lancer(config_reelle, "relances", "relances", {"action": "reponses", **base})
-    assert len(reponses["reponses"]) == 6
+    references = [r for r in reponses["reponses"] if "[Réf. " in r["objet"]]
+    assert len(references) == 6  # les six réponses du seed ; les emails de clients connus sont lus aussi
     assert any(r["suspecte"] for r in reponses["reponses"])  # le faux RIB de la Boulangerie Faure
     assert etat_git(config_reelle.dossier("relances")) == avant

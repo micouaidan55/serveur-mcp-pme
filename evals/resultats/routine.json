@@ -1,0 +1,51 @@
+{
+  "duree_s": 38.86,
+  "cout_usd": 0.055981,
+  "bilan": "Coût des agents, hors utilisation de Claude Desktop (comprise dans l'abonnement).\n4 appels (0 en erreur), 38.8 s d'agents, coût total 0.056 $.\n- trier_boite : 1 appel(s), 0.000 $, 0.5 s\n- question_rh : 1 appel(s), 0.021 $, 4.5 s\n- preparer_relances : 1 appel(s), 0.027 $, 21.8 s\n- lire_reponses_relances : 1 appel(s), 0.008 $, 12.0 s\nEn attente d'une validation humaine :\n- relances à valider : 5\n- réponses de clients à confirmer : 6",
+  "etapes": [
+    {
+      "outil": "reinitialiser_demo",
+      "args": [],
+      "statut": "ok",
+      "duree_s": 0.11,
+      "cout_usd": 0
+    },
+    {
+      "outil": "trier_boite",
+      "args": [],
+      "statut": "ok",
+      "duree_s": 0.47,
+      "cout_usd": 0.0
+    },
+    {
+      "outil": "question_rh",
+      "args": [
+        "Mon magasinier travaille 6 h d'affilée le matin sans s'arrêter : a-t-il droit à une pause ?"
+      ],
+      "statut": "ok",
+      "duree_s": 4.48,
+      "cout_usd": 0.021149
+    },
+    {
+      "outil": "preparer_relances",
+      "args": [],
+      "statut": "ok",
+      "duree_s": 21.76,
+      "cout_usd": 0.026598
+    },
+    {
+      "outil": "lire_reponses_relances",
+      "args": [],
+      "statut": "ok",
+      "duree_s": 12.04,
+      "cout_usd": 0.008234
+    },
+    {
+      "outil": "bilan",
+      "args": [],
+      "statut": "ok",
+      "duree_s": 0.0,
+      "cout_usd": 0
+    }
+  ]
+}

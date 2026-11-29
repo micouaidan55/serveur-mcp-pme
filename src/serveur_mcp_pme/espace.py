@@ -45,12 +45,13 @@ def reinitialiser(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
         shutil.rmtree(config.espace)
     for dossier in (c.boite, c.brouillons, c.pieces_jointes, c.deposees):
         dossier.mkdir(parents=True)
+    # Le seed d'agent-relances vide la boîte avant d'y écrire ses réponses : les emails de démo sont copiés après.
+    lanceur(config, "relances", "relances", {"action": "seed", **entree_relances(c, config)})
     source = config.dossier("emails") / "inbox"
     for nom in EMAILS_DEMO:
         shutil.copy(source / nom, c.boite / nom)
     for fichier in sorted((config.depot / "demo" / "emails").glob("*.eml")):
         shutil.copy(fichier, c.boite / fichier.name)
-    lanceur(config, "relances", "relances", {"action": "seed", **entree_relances(c, config)})
     journal.vider()
     return c
 
