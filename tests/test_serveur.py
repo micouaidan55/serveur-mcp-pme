@@ -126,3 +126,13 @@ async def test_reinitialiser_vide_le_journal(config):
         b = await c.call_tool("bilan", {})
     assert not r.is_error and Journal(config.journal).lire() == []
     assert "0 appels" in _texte(b) and "Rien n'attend" in _texte(b)
+
+
+async def test_instructions_decrivent_la_matinee(config):
+    async with _client(config, FauxLanceur()) as c:
+        instructions = c.initialize_result.instructions if hasattr(c, "initialize_result") else None
+    from serveur_mcp_pme.serveur import INSTRUCTIONS
+    texte = instructions or INSTRUCTIONS
+    positions = [texte.find(o) for o in ("trier_boite", "question_rh", "preparer_relances", "lire_reponses_relances",
+                                         "bilan")]
+    assert -1 not in positions and positions == sorted(positions)
