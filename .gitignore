@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+espace_demo/
+journal.jsonl
+.env
+.pytest_cache/
