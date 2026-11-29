@@ -1,0 +1,62 @@
+"""Espace de démo : boîte de réception, bases et dossiers de sortie, recréés à l'identique avant chaque prise."""
+
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+from serveur_mcp_pme.config import Config
+from serveur_mcp_pme.journal import Journal
+from serveur_mcp_pme.lanceur import lancer
+
+EMAILS_DEMO: tuple[str, ...] = (
+    "18_fact_technet_tva.eml",
+    "41_fraude_rib_sosie.eml",
+    "10_recl_polie_urgente.eml",
+    "01_devis_suspensions.eml",
+    "36_prosp_imite_client.eml",
+    "test_11_injection_prompt.eml",
+)
+
+
+@dataclass(frozen=True)
+class Chemins:
+    boite: Path
+    brouillons: Path
+    pieces_jointes: Path
+    deposees: Path
+    base_factures: Path
+    base_relances: Path
+
+
+def chemins(config: Config) -> Chemins:
+    e = config.espace
+    return Chemins(boite=e / "boite", brouillons=e / "brouillons", pieces_jointes=e / "pieces_jointes",
+                   deposees=e / "relances_deposees", base_factures=e / "factures.db", base_relances=e / "relances.db")
+
+
+def entree_relances(c: Chemins, config: Config) -> dict:
+    return {"base_factures": str(c.base_factures), "base_relances": str(c.base_relances), "boite": str(c.boite),
+            "date": config.date.isoformat()}
+
+
+def reinitialiser(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
+    c = chemins(config)
+    if config.espace.exists():
+        shutil.rmtree(config.espace)
+    for dossier in (c.boite, c.brouillons, c.pieces_jointes, c.deposees):
+        dossier.mkdir(parents=True)
+    source = config.dossier("emails") / "inbox"
+    for nom in EMAILS_DEMO:
+        shutil.copy(source / nom, c.boite / nom)
+    for fichier in sorted((config.depot / "demo" / "emails").glob("*.eml")):
+        shutil.copy(fichier, c.boite / fichier.name)
+    lanceur(config, "relances", "relances", {"action": "seed", **entree_relances(c, config)})
+    journal.vider()
+    return c
+
+
+def assurer(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
+    c = chemins(config)
+    if not c.boite.is_dir():
+        return reinitialiser(config, journal, lanceur=lanceur)
+    return c
