@@ -5,3 +5,4 @@ espace_demo/
 journal.jsonl
 .env
 .pytest_cache/
+.superpowers/

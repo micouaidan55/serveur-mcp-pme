@@ -1,0 +1,1 @@
+"""Serveur MCP « suite PME »."""

@@ -1,0 +1,26 @@
+[project]
+name = "serveur-mcp-pme"
+version = "0.1.0"
+description = "Serveur MCP qui expose la suite d'agents PME (factures, emails, relances, assistant RH) à Claude Desktop."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["mcp==2.3.0"]
+
+[project.scripts]
+serveur-mcp-pme = "serveur_mcp_pme.serveur:main"
+routine-du-matin = "serveur_mcp_pme.routine:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+evals = ["anthropic>=0.70"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/serveur_mcp_pme"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: lance les vrais projets voisins (sans appel payant)"]
