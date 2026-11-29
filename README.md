@@ -6,7 +6,7 @@
 
 ## Pourquoi ce projet
 
-Les projets de la [suite PME](../agent-pme-suite) et l'[assistant RH](../assistant-rh-pme) ont chacun leur application. Une PME, elle, ne pense pas en applications mais en tâches : « traite ma boîte, puis relance les impayés ». Le [Model Context Protocol](https://modelcontextprotocol.io) permet de brancher ces agents comme des outils dans Claude Desktop (ou tout autre client MCP) : l'utilisateur parle, Claude orchestre, chaque agent garde ses propres contrôles. C'est aussi la forme sous laquelle je peux brancher une automatisation sur les outils d'une entreprise.
+Les projets de la [suite PME](https://github.com/micouaidan55/agent-pme-suite) et l'[assistant RH](https://github.com/micouaidan55/assistant-rh-pme) ont chacun leur application. Une PME, elle, ne pense pas en applications mais en tâches : « traite ma boîte, puis relance les impayés ». Le [Model Context Protocol](https://modelcontextprotocol.io) permet de brancher ces agents comme des outils dans Claude Desktop (ou tout autre client MCP) : l'utilisateur parle, Claude orchestre, chaque agent garde ses propres contrôles. C'est aussi la forme sous laquelle je peux brancher une automatisation sur les outils d'une entreprise.
 
 ## Architecture
 
