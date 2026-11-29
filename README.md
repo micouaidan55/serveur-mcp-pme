@@ -59,7 +59,7 @@ Prérequis : les quatre projets clonés à côté de ce dépôt, chacun avec `uv
 ```bash
 cd serveur-mcp-pme
 uv sync
-uv run pytest            # 49 tests, sans clé d'API
+uv run pytest            # 58 tests, sans clé d'API
 uv run routine-du-matin  # la scène en déroulé fixe, avec vrais appels (≈ 0,13 $)
 ```
 

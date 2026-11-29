@@ -40,3 +40,9 @@ def test_python_du_projet(monkeypatch):
     c = Config.depuis_env()
     assert c.python("rh") == c.racine / "assistant-rh-pme" / ".venv" / "bin" / "python"
     assert c.dossier("factures") == c.racine / "agent-factures"
+
+
+def test_tilde_developpe(monkeypatch):
+    _sans_variables(monkeypatch)
+    monkeypatch.setenv("PME_ESPACE", "~/demo-pme")
+    assert Config.depuis_env().espace == Path.home() / "demo-pme"

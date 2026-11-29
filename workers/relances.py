@@ -56,6 +56,7 @@ def preparer(entree: dict) -> tuple[dict, float]:
 
 
 def reponses(entree: dict) -> tuple[dict, float]:
+    from agent_relances.models import ReplyStatus
     from agent_relances.replies.process import process_replies
     source, store, recovery = _bases(entree)
     ids = set(process_replies(Path(entree["boite"]), store, recovery, source, _api(), ENTREPRISE, DOMAINE,
@@ -66,7 +67,8 @@ def reponses(entree: dict) -> tuple[dict, float]:
         "de": r["sender"], "objet": r["subject"], "intention": r["intent"].value,
         "action_proposee": r["proposed_action"].value, "resume": r["summary"], "suspecte": r["suspicious"],
         "statut": r["status"].value,
-    } for r in lues]}, sum(float(r.get("cost_usd") or 0) for r in lues)
+    } for r in lues], "a_traiter_total": len(recovery.list_replies([ReplyStatus.TO_REVIEW]))
+    }, sum(float(r.get("cost_usd") or 0) for r in lues)
 
 
 def verifier_imports(entree: dict) -> tuple[dict, float]:

@@ -30,8 +30,8 @@ class Config:
     def depuis_env(cls) -> "Config":
         date_env = os.environ.get("PME_DATE", "").strip()
         return cls(
-            racine=Path(os.environ.get("PME_RACINE") or DEPOT.parent),
-            espace=Path(os.environ.get("PME_ESPACE") or DEPOT / "espace_demo"),
+            racine=Path(os.environ.get("PME_RACINE") or DEPOT.parent).expanduser(),
+            espace=Path(os.environ.get("PME_ESPACE") or DEPOT / "espace_demo").expanduser(),
             date_demo=None if date_env == "aujourdhui" else (date.fromisoformat(date_env) if date_env else DATE_DEMO),
             delai_s=float(os.environ.get("PME_DELAI_S") or 50),
         )

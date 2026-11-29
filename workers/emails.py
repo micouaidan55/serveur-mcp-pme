@@ -5,12 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-from commun import charger_env, executer, exiger_cle
+from commun import ErreurAttendue, charger_env, executer, exiger_cle
 
 ENTREPRISE = "Atelier Lumière SAS"
 DOMAINE = "atelier-lumiere.fr"
 DOMAINES_CONNUS = ("hotel-canuts.fr", "bureauplus.fr", "imprimerie-dupont.fr", "transports-martin.fr")
 PARALLELE = 4
+MAX_EMAILS = 20  # au-delà, le tri dépasserait le délai d'un appel d'outil
 
 
 def _pipeline(client, entree: dict):
@@ -37,6 +38,13 @@ def _trier(fichiers: list[Path], entree: dict) -> tuple[dict, float]:
     brouillons.mkdir(parents=True, exist_ok=True)
 
     def un(fichier: Path) -> tuple[dict, float]:
+        try:
+            return _un(fichier)
+        except Exception as exc:  # noqa: BLE001 — un email illisible ne fait pas perdre les autres
+            return {"fichier": fichier.name, "de": "", "objet": "", "statut": "erreur",
+                    "erreur": f"{type(exc).__name__} : {exc}", "signaux": [], "factures": []}, 0.0
+
+    def _un(fichier: Path) -> tuple[dict, float]:
         email = parse_eml(fichier.read_bytes())
         r = _pipeline(client, entree).process(email, known=known)
         chemin_brouillon = None
@@ -69,7 +77,11 @@ def _trier(fichiers: list[Path], entree: dict) -> tuple[dict, float]:
 
 
 def trier_boite(entree: dict) -> tuple[dict, float]:
-    return _trier(sorted(Path(entree["dossier"]).glob("*.eml")), entree)
+    fichiers = sorted(Path(entree["dossier"]).glob("*.eml"))
+    if len(fichiers) > MAX_EMAILS:
+        raise ErreurAttendue(f"{len(fichiers)} emails dans {entree['dossier']} : au plus {MAX_EMAILS} emails par "
+                             "appel. Trie-les par petits lots ou un par un avec trier_email.")
+    return _trier(fichiers, entree)
 
 
 def trier_email(entree: dict) -> tuple[dict, float]:

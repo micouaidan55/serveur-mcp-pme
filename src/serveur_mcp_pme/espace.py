@@ -18,6 +18,14 @@ EMAILS_DEMO: tuple[str, ...] = (
 )
 
 
+MARQUEUR = ".espace_demo"  # posé à la création : seul un dossier qui le porte peut être effacé
+PRET = ".espace_pret"  # posé en dernier : un espace sans lui est incomplet et sera refait
+
+
+class EspaceRefuse(Exception):
+    """Le dossier de l'espace de démo existe mais n'en est pas un : on refuse de l'effacer."""
+
+
 @dataclass(frozen=True)
 class Chemins:
     boite: Path
@@ -41,8 +49,14 @@ def entree_relances(c: Chemins, config: Config) -> dict:
 
 def reinitialiser(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
     c = chemins(config)
-    if config.espace.exists():
-        shutil.rmtree(config.espace)
+    e = config.espace
+    if e.exists():
+        if not (e / MARQUEUR).exists() and any(e.iterdir()):
+            raise EspaceRefuse(f"{e} n'est pas un espace de démo (témoin {MARQUEUR} absent) : je ne l'efface pas. "
+                               "Choisis un dossier vide ou dédié avec PME_ESPACE.")
+        shutil.rmtree(e)
+    e.mkdir(parents=True)
+    (e / MARQUEUR).write_text("Espace de démo de serveur-mcp-pme : recréé par reinitialiser_demo.\n")
     for dossier in (c.boite, c.brouillons, c.pieces_jointes, c.deposees):
         dossier.mkdir(parents=True)
     # Le seed d'agent-relances vide la boîte avant d'y écrire ses réponses : les emails de démo sont copiés après.
@@ -53,11 +67,12 @@ def reinitialiser(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
     for fichier in sorted((config.depot / "demo" / "emails").glob("*.eml")):
         shutil.copy(fichier, c.boite / fichier.name)
     journal.vider()
+    (e / PRET).write_text("ok\n")
     return c
 
 
 def assurer(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
     c = chemins(config)
-    if not c.boite.is_dir():
+    if not (config.espace / PRET).exists():
         return reinitialiser(config, journal, lanceur=lanceur)
     return c

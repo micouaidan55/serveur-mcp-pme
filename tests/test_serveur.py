@@ -136,3 +136,38 @@ async def test_instructions_decrivent_la_matinee(config):
     positions = [texte.find(o) for o in ("trier_boite", "question_rh", "preparer_relances", "lire_reponses_relances",
                                          "bilan")]
     assert -1 not in positions and positions == sorted(positions)
+
+
+async def test_reinitialiser_refuse_pendant_un_appel(config):
+    import threading
+
+    import anyio
+    bloque, libere = threading.Event(), threading.Event()
+
+    class LanceurLent(FauxLanceur):
+        def __call__(self, config, projet, worker, entree, python=None):
+            if entree["action"] == "trier_boite":
+                bloque.set()
+                libere.wait(5)
+            return super().__call__(config, projet, worker, entree, python)
+
+    async with _client(config, LanceurLent()) as c:
+        await c.call_tool("bilan", {})
+        async with anyio.create_task_group() as tg:
+            tg.start_soon(c.call_tool, "trier_boite", {})
+            await anyio.to_thread.run_sync(bloque.wait, 5)
+            r = await c.call_tool("reinitialiser_demo", {})
+            libere.set()
+    assert r.is_error and "en cours" in _texte(r)
+
+
+async def test_reponses_a_confirmer_restent_comptees(config):
+    async with _client(config, FauxLanceur()) as c:
+        await c.call_tool("lire_reponses_relances", {})
+        REPONSES[("relances", "reponses")] = ({"reponses": [], "a_traiter_total": 2}, 0.0)
+        try:
+            await c.call_tool("lire_reponses_relances", {})
+        finally:
+            REPONSES[("relances", "reponses")] = (ex.REPONSES, 0.001)
+        b = await c.call_tool("bilan", {})
+    assert "réponses de clients à confirmer : 2" in _texte(b)

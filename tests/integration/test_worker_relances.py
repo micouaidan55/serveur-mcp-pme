@@ -26,3 +26,13 @@ def test_seed_puis_preparer_hors_ligne(config_reelle):
     assert len(references) == 6  # les six réponses du seed ; les emails de clients connus sont lus aussi
     assert any(r["suspecte"] for r in reponses["reponses"])  # le faux RIB de la Boulangerie Faure
     assert etat_git(config_reelle.dossier("relances")) == avant
+
+
+def test_reponses_a_traiter_comptees_sur_toute_la_base(config_reelle):
+    exiger_venv(config_reelle, "relances")
+    chemins = espace.reinitialiser(config_reelle, Journal(config_reelle.journal))
+    base = espace.entree_relances(chemins, config_reelle)
+    premier, _, _ = lancer(config_reelle, "relances", "relances", {"action": "reponses", **base})
+    second, _, _ = lancer(config_reelle, "relances", "relances", {"action": "reponses", **base})
+    assert second["reponses"] == []
+    assert second["a_traiter_total"] == premier["a_traiter_total"] >= 6

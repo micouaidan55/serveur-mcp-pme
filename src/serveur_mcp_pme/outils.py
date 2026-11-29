@@ -1,5 +1,7 @@
 """Les outils de la suite PME : valident l'entrée, lancent le bon worker, journalisent et rendent un texte court."""
 
+import functools
+import threading
 from pathlib import Path
 
 from mcp.server.mcpserver.exceptions import ToolError
@@ -22,17 +24,38 @@ def _fichier(chemin: str, extensions: tuple[str, ...]) -> Path:
     return p.resolve()
 
 
+def _appel(methode):
+    """Compte l'appel comme « en cours » : reinitialiser_demo refuse d'effacer l'espace sous un worker."""
+    @functools.wraps(methode)
+    def enveloppe(self, *args, **kwargs):
+        with self._verrou:
+            self._en_cours += 1
+        try:
+            return methode(self, *args, **kwargs)
+        finally:
+            with self._verrou:
+                self._en_cours -= 1
+    return enveloppe
+
+
 class Outils:
     def __init__(self, config: Config, lanceur=lancer):
         self.config = config
         self.lanceur = lanceur
         self.journal = Journal(config.journal)
         self.attente: dict[str, int] = {}
+        self._verrou = threading.Lock()  # compteur d'appels en cours
+        self._verrou_espace = threading.Lock()  # création et remise à zéro de l'espace, un seul à la fois
+        self._en_cours = 0
 
     # --- utilitaires ---
 
     def _chemins(self) -> espace.Chemins:
-        return espace.assurer(self.config, self.journal, lanceur=self.lanceur)
+        with self._verrou_espace:
+            try:
+                return espace.assurer(self.config, self.journal, lanceur=self.lanceur)
+            except (ErreurWorker, espace.EspaceRefuse, OSError) as exc:
+                raise ToolError(f"Espace de démo impossible à préparer : {exc}") from None
 
     def _appeler(self, outil: str, projet: str, worker: str, entree: dict) -> dict:
         try:
@@ -55,6 +78,7 @@ class Outils:
 
     # --- outils ---
 
+    @_appel
     def verifier_facture(self, chemin: str) -> str:
         p = _fichier(chemin, EXT_FACTURE)
         c = self._chemins()
@@ -64,6 +88,7 @@ class Outils:
         self.attente["factures vérifiées à valider"] = self.attente.get("factures vérifiées à valider", 0) + 1
         return rendu.facture(r)
 
+    @_appel
     def trier_boite(self, dossier: str | None = None) -> str:
         c = self._chemins()
         cible = Path(dossier).expanduser() if dossier else c.boite
@@ -74,6 +99,7 @@ class Outils:
         self._compter_emails(r)
         return rendu.emails(r)
 
+    @_appel
     def trier_email(self, chemin: str) -> str:
         p = _fichier(chemin, (".eml",))
         c = self._chemins()
@@ -81,6 +107,7 @@ class Outils:
                           {"action": "trier_email", "chemin": str(p), **self._entree_emails(c)})
         return rendu.emails(r)
 
+    @_appel
     def preparer_relances(self) -> str:
         c = self._chemins()
         r = self._appeler("preparer_relances", "relances", "relances",
@@ -88,13 +115,16 @@ class Outils:
         self.attente["relances à valider"] = len(r["relances"])
         return rendu.relances(r)
 
+    @_appel
     def lire_reponses_relances(self) -> str:
         c = self._chemins()
         r = self._appeler("lire_reponses_relances", "relances", "relances",
                           {"action": "reponses", **espace.entree_relances(c, self.config)})
-        self.attente["réponses de clients à confirmer"] = sum(1 for x in r["reponses"] if x["statut"] == "a_traiter")
+        self.attente["réponses de clients à confirmer"] = r.get(
+            "a_traiter_total", sum(1 for x in r["reponses"] if x["statut"] == "a_traiter"))
         return rendu.reponses(r)
 
+    @_appel
     def question_rh(self, question: str) -> str:
         question = " ".join(question.split())
         if not question:
@@ -107,10 +137,14 @@ class Outils:
         return rendu.bilan(self.journal.lire(), self.attente)
 
     def reinitialiser_demo(self) -> str:
-        try:
-            c = espace.reinitialiser(self.config, self.journal, lanceur=self.lanceur)
-        except ErreurWorker as exc:
-            raise ToolError(str(exc)) from None
+        with self._verrou_espace:
+            with self._verrou:
+                if self._en_cours:
+                    raise ToolError("Un outil est en cours : réessaie la remise à zéro quand il aura fini.")
+            try:
+                c = espace.reinitialiser(self.config, self.journal, lanceur=self.lanceur)
+            except (ErreurWorker, espace.EspaceRefuse, OSError) as exc:
+                raise ToolError(str(exc)) from None
         self.attente = {}
         n = len(list(c.boite.glob("*.eml")))
         return (f"Démo remise à zéro : {n} emails dans la boîte, bases de factures et de relances recréées, "
