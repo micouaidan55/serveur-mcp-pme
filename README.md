@@ -2,6 +2,15 @@
 
 **Mes quatre agents pour PME (factures, emails, relances, droit du travail), utilisables dans une seule conversation Claude Desktop. Claude choisit et enchaîne les outils ; le code de chaque agent vérifie ce qui doit être exact ; rien n'est envoyé, payé ni enregistré sans validation humaine.**
 
+![La scène « Matinée à l'Atelier Lumière » : Claude appelle le tri, l'assistant RH, les relances et les réponses des clients, puis résume ce qui attend une validation](docs/demo/scene.gif)
+
+<p>
+<img src="docs/demo/appels_d_outils.png" width="49%" alt="Les appels d'outils du serveur suite-pme et leurs résultats">
+<img src="docs/demo/reponse_de_claude.png" width="49%" alt="Le résumé de Claude : urgent, bloqué ou suspect, droit du travail, à valider">
+</p>
+
+*Scène rejouée à partir d'une exécution réelle : appels d'outils et réponse finale d'une vraie orchestration de Claude Sonnet 5.5, résultats d'outils de la vraie routine ([page complète](docs/demo/scene.html), régénérée par `scripts/faire_scene.py`). La même scène a aussi tourné de bout en bout dans Claude Desktop le 30/11 : 4 outils, 56 s, 0,134 $, aucune erreur.*
+
 > « Fais le point sur ma matinée. » Claude trie la boîte de réception de l'Atelier Lumière, bloque un faux changement de RIB, repère une TVA incohérente sur une facture jointe, pose à l'assistant RH la question d'un chef d'atelier sur la pause de son magasinier (réponse sourcée : article L3121-16 du Code du travail), prépare cinq relances d'impayés au bon ton, lit les réponses des clients, et termine par ce qui attend une validation. **54 s d'agents, 0,13 $.**
 
 ## Pourquoi ce projet

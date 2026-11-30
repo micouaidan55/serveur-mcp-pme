@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matinée à l'Atelier Lumière</title>
+<style>
+:root{--fond:#f6f4ef;--carte:#fff;--texte:#1f1d1a;--doux:#6b665e;--accent:#b4532a;--outil:#eef2f6;--bord:#e3ded4}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.5 -apple-system,"Segoe UI",Inter,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--bord);background:var(--carte);display:flex;justify-content:space-between;align-items:center}
+header b{font-size:16px}header span{color:var(--doux);font-size:13px}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.msg{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:14px 18px}
+.moi{align-self:flex-end;max-width:78%;background:#f1e7dc;border-color:#e6d5c3}
+.qui{font-size:12px;font-weight:600;color:var(--doux);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.claude h2,.claude h3{margin:12px 0 4px;font-size:15px;color:var(--accent)}.claude h2:first-of-type{font-size:17px;color:var(--texte)}
+.claude p{margin:4px 0}.claude ul{margin:2px 0 6px;padding-left:20px}
+.outil{background:var(--outil);border:1px solid #d6dee7;border-radius:12px;padding:10px 14px}
+.appel{font-size:13px;color:#3b4a5c}.arg{color:var(--doux)}
+pre{margin:8px 0 0;white-space:pre-wrap;font:12px/1.45 ui-monospace,Menlo,monospace;color:#2a3440;max-height:190px;overflow:hidden}
+footer{max-width:860px;margin:0 auto 30px;padding:0 16px;color:var(--doux);font-size:12px}
+</style></head><body>
+<header><b>Matinée à l'Atelier Lumière</b><span>serveur MCP suite-pme · 4 agents · rejouée à partir d'une exécution réelle</span></header>
+<main id="fil">
+{{BLOCS}}
+</main>
+<footer>Appels d'outils et réponse finale : orchestration réelle de Claude Sonnet 5.5 (évaluation du 29/11). Résultats des outils : routine réelle sur l'espace de démo (54 s, 0,133 $). Données fictives.</footer>
+<script>
+const n = parseInt(new URLSearchParams(location.search).get("etape") || "0", 10);
+if (n > 0) [...document.getElementById("fil").children].forEach((e, i) => { if (i >= n) e.style.display = "none"; });
+</script>
+</body></html>
