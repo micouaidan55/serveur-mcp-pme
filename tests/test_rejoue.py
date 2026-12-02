@@ -88,3 +88,30 @@ def test_bilan_marque_rejoue(config):
     texte = o.bilan()
     assert "trier_boite : 1 appel(s) (rejoué), 0.000 $" in texte
     assert "(0 en erreur)" in texte
+
+
+def _neuf(config, tmp_path):
+    return replace(config, espace=tmp_path / "nouveau" / "espace")  # n'existe pas encore
+
+
+@pytest.mark.parametrize("premier", ["trier_boite", "preparer_relances", "lire_reponses_relances"])
+def test_outil_rejoue_en_premier_prepare_l_espace(config, tmp_path, premier):
+    o = Outils(_neuf(config, tmp_path), lanceur=LanceurInterdit())
+    getattr(o, premier)()
+    assert "BROUILLON" in o.preparer_commande([{"ref": "DOU-E27", "quantite": 1}])
+    assert "Tâche ajoutée" in o.ajouter_tache("appeler le client")
+
+
+def test_refus_rejoue_en_premier_puis_commandes(config, tmp_path):
+    o = Outils(_neuf(config, tmp_path), lanceur=LanceurInterdit())
+    with pytest.raises(ToolError):
+        o.trier_email("/x.eml")
+    with pytest.raises(ToolError):
+        o.verifier_facture("/x.pdf")
+    assert "Tâche ajoutée" in o.ajouter_tache("x")
+
+
+def test_question_rh_en_premier_rejoue_puis_taches(config, tmp_path):
+    o = Outils(_neuf(config, tmp_path), lanceur=LanceurEspion())
+    o.question_rh("Combien de jours de congés ?")
+    assert "Tâche ajoutée" in o.ajouter_tache("x")

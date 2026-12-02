@@ -102,6 +102,7 @@ class Outils:
 
     def _rejoue(self, outil: str) -> str:
         """Démo en ligne : rend le résultat enregistré d'une vraie exécution, sans worker, coût 0."""
+        self._chemins()  # l'espace d'abord : le journal vit dedans et ne doit pas créer le dossier seul
         t0 = time.monotonic()
         try:
             texte = (self.config.depot / "demo" / "rejoue" / f"{outil}.txt").read_text(encoding="utf-8")
@@ -185,6 +186,8 @@ class Outils:
 
     @_appel
     def question_rh(self, question: str) -> str:
+        if self.config.mode == "rejoue":
+            self._chemins()  # même raison : le journal de l'appel ne doit pas créer l'espace à moitié
         question = " ".join(question.split())
         if not question:
             raise ToolError("La question est vide.")
