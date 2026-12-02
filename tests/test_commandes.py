@@ -107,3 +107,38 @@ def test_chercher_sans_accents(base):
     assert chercher(base, "DOUILLE e27")
     assert len(chercher(base, "led", limite=3)) == 3
     assert chercher(base, "zzzz") == []
+
+
+def test_deux_confirmations_simultanees_une_seule_enregistree(base, monkeypatch):
+    # Claude Desktop exécute les outils dans des fils : deux confirmations lisent le brouillon
+    # « ouvert » en même temps, puis écrivent. Une seule doit passer.
+    import hmac as hmac_module
+    import threading
+
+    from serveur_mcp_pme import commandes
+
+    b = preparer(base, [Ligne("DOU-E27", 20)], T0)
+    rendez_vous = threading.Barrier(2, timeout=5)
+    vrai_compare = hmac_module.compare_digest
+
+    def compare_apres_rendez_vous(a, b_):
+        rendez_vous.wait()  # les deux fils ont lu le statut avant que l'un d'eux n'écrive
+        return vrai_compare(a, b_)
+
+    monkeypatch.setattr(commandes.hmac, "compare_digest", compare_apres_rendez_vous)
+    resultats: list = []
+
+    def confirmer_dans_un_fil():
+        try:
+            resultats.append(confirmer(base, b.id, jeton("s", b.id), "s", T0 + timedelta(minutes=1)))
+        except ErreurCommande as e:
+            resultats.append(e)
+
+    fils = [threading.Thread(target=confirmer_dans_un_fil) for _ in range(2)]
+    for f in fils:
+        f.start()
+    for f in fils:
+        f.join(10)
+    assert len(lister(base)) == 1
+    assert sum(isinstance(r, ErreurCommande) for r in resultats) == 1
+    assert sum(isinstance(r, dict) for r in resultats) == 1

@@ -134,9 +134,15 @@ def confirmer(chemin: Path, id_brouillon: str, jeton_recu: str | None, secret: s
             raise ErreurCommande("Brouillon expiré : refaites la préparation.")
         if secret is not None and not (jeton_recu and hmac.compare_digest(jeton_recu, jeton(secret, id_brouillon))):
             raise ErreurCommande("Jeton de confirmation invalide.")
+        # Le statut est repris DANS la transaction d'écriture : deux confirmations simultanées
+        # (Claude Desktop exécute les outils dans des fils) ont lu « ouvert » toutes les deux,
+        # mais une seule peut faire passer le brouillon à « confirme ».
+        passe = c.execute("UPDATE brouillons SET statut = 'confirme' WHERE id = ? AND statut = 'ouvert'",
+                          (id_brouillon,))
+        if passe.rowcount != 1:
+            raise ErreurCommande("Brouillon déjà confirmé.")
         total = c.execute("SELECT COUNT(*) FROM commandes").fetchone()[0]
         numero = f"CMD-{maintenant.year}-{total + 1:04d}"
-        c.execute("UPDATE brouillons SET statut = 'confirme' WHERE id = ?", (id_brouillon,))
         c.execute("INSERT INTO commandes VALUES (?,?,?,?,?,?,?,?,?)",
                   (numero, id_brouillon, b["fournisseur"], b["lignes"], b["total_ht"], b["total_ttc"],
                    b["delai_jours"], "a_transmettre", maintenant.isoformat()))
