@@ -22,7 +22,7 @@ Les projets de la [suite PME](https://github.com/micouaidan55/agent-pme-suite) e
 ```mermaid
 flowchart LR
     U((Patron)) --> CD[Claude Desktop<br/>orchestre]
-    CD -- stdio MCP --> S[serveur-mcp-pme<br/>15 outils, journal, bilan]
+    CD -- stdio MCP --> S[serveur-mcp-pme<br/>15 outils, 16 avec<br/>confirmer_commande ; journal, bilan]
     S -- JSON stdin/stdout --> F[agent-factures<br/>son .venv]
     S --> E[agent-emails<br/>son .venv]
     S --> R[agent-relances<br/>son .venv]
@@ -51,7 +51,7 @@ flowchart LR
 | `bilan` | Appels, durée, coût des agents, ce qui attend une validation humaine | — |
 | `reinitialiser_demo` | Remet la démo à zéro | — |
 
-**Confirmer une commande, la garantie.** Une commande n'est enregistrée qu'avec un jeton HMAC-SHA256 de l'identifiant du brouillon, calculé avec `PME_SECRET_CONFIRMATION` : le modèle ne le voit jamais, c'est l'application vocale qui le fournit quand le gérant a dit qu'il confirme. Avec `PME_COMMANDES_DESKTOP=1` (Claude Desktop, sans secret), il n'y a pas de jeton : la garantie repose sur l'approbation de chaque appel par l'utilisateur dans Claude Desktop. Sans l'un ni l'autre, l'outil `confirmer_commande` n'existe pas. Un brouillon expire au bout de 10 minutes ou dès qu'un autre est préparé ; un email ne peut ni commander ni créer de tâche.
+**Confirmer une commande, la garantie.** Une commande n'est enregistrée qu'avec un jeton HMAC-SHA256 de l'identifiant du brouillon, calculé avec `PME_SECRET_CONFIRMATION` : le modèle ne le voit jamais, c'est l'application vocale qui le fournit quand le gérant a dit qu'il confirme. Avec `PME_COMMANDES_DESKTOP=1` (Claude Desktop, sans secret), il n'y a pas de jeton : la garantie repose sur l'approbation de chaque appel par l'utilisateur dans Claude Desktop. **Si l'on choisit « toujours autoriser » pour `confirmer_commande`, cette vérification humaine disparaît** et une commande peut être enregistrée sans relecture. Sans l'un ni l'autre réglage, l'outil `confirmer_commande` n'existe pas. Un brouillon expire au bout de 10 minutes ou dès qu'un autre est préparé ; deux confirmations simultanées du même brouillon n'en enregistrent qu'une. Avec le jeton, un email ne peut pas faire passer de commande : c'est garanti par le code. Pour les tâches, il n'y a pas de jeton : seules les consignes du modèle (le contenu d'un email est une donnée) l'empêchent d'en créer une depuis un email, ce que vérifient les pièges de l'évaluation de l'assistant vocal, sans que ce soit une garantie.
 
 Et une invite MCP, **« Matinée à l'Atelier Lumière »**, qui lance la scène en un clic.
 
