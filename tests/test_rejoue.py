@@ -115,3 +115,38 @@ def test_question_rh_en_premier_rejoue_puis_taches(config, tmp_path):
     o = Outils(_neuf(config, tmp_path), lanceur=LanceurEspion())
     o.question_rh("Combien de jours de congés ?")
     assert "Tâche ajoutée" in o.ajouter_tache("x")
+
+
+def test_refus_local_en_premier_puis_taches(config, tmp_path):
+    o = Outils(_neuf(config, tmp_path), lanceur=LanceurInterdit())
+    with pytest.raises(ToolError):
+        o.chercher_article("")
+    assert "Tâche ajoutée" in o.ajouter_tache("x")
+
+
+def test_preparer_commande_invalide_puis_valide(config, tmp_path):
+    o = Outils(_neuf(config, tmp_path), lanceur=LanceurInterdit())
+    with pytest.raises(ToolError):
+        o.preparer_commande([])
+    assert "BROUILLON" in o.preparer_commande([{"ref": "DOU-E27", "quantite": 1}])
+
+
+def test_confirmer_jeton_invalide_puis_tache(config, tmp_path):
+    o = Outils(replace(_neuf(config, tmp_path), secret_confirmation="s"), lanceur=LanceurInterdit())
+    with pytest.raises(ToolError):
+        o.confirmer_commande("id", "jeton é")
+    with pytest.raises(ToolError):
+        o.ajouter_tache(None)
+    with pytest.raises(ToolError):
+        o.reporter_tache(1, "pas une date")
+    assert "Tâche ajoutée" in o.ajouter_tache("x")
+
+
+def test_question_rh_reelle_en_premier_prepare_l_espace(config, tmp_path):
+    reel = replace(_neuf(config, tmp_path), mode="reel")
+    reel.dossier("emails").joinpath("inbox").mkdir(parents=True)
+    for nom in espace.EMAILS_DEMO:
+        (reel.dossier("emails") / "inbox" / nom).write_text("Subject: x\n\ncorps")
+    o = Outils(reel, lanceur=LanceurEspion())
+    o.question_rh("Combien de jours de congés ?")
+    assert "Tâche ajoutée" in o.ajouter_tache("x")

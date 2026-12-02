@@ -186,8 +186,7 @@ class Outils:
 
     @_appel
     def question_rh(self, question: str) -> str:
-        if self.config.mode == "rejoue":
-            self._chemins()  # même raison : le journal de l'appel ne doit pas créer l'espace à moitié
+        self._chemins()  # l'espace d'abord : le journal de l'appel ne doit pas créer le dossier à moitié
         question = " ".join(question.split())
         if not question:
             raise ToolError("La question est vide.")
@@ -199,6 +198,7 @@ class Outils:
 
     def _local(self, outil: str, travail):
         """Exécute un travail local ; les erreurs métier deviennent des ToolError, journalisées."""
+        self._chemins()  # l'espace d'abord : même un refus est journalisé, et le journal ne doit pas créer le dossier seul
         t0 = time.monotonic()
         try:
             resultat = travail()
