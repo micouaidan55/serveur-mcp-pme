@@ -22,7 +22,7 @@ Les projets de la [suite PME](https://github.com/micouaidan55/agent-pme-suite) e
 ```mermaid
 flowchart LR
     U((Patron)) --> CD[Claude Desktop<br/>orchestre]
-    CD -- stdio MCP --> S[serveur-mcp-pme<br/>8 outils, journal, bilan]
+    CD -- stdio MCP --> S[serveur-mcp-pme<br/>15 outils, journal, bilan]
     S -- JSON stdin/stdout --> F[agent-factures<br/>son .venv]
     S --> E[agent-emails<br/>son .venv]
     S --> R[agent-relances<br/>son .venv]
@@ -43,8 +43,15 @@ flowchart LR
 | `preparer_relances` | Relances du jour : palier, ton selon l'historique, faits vérifiés par le code | agent-relances |
 | `lire_reponses_relances` | Intention du client, action proposée, réponses suspectes bloquées | agent-relances |
 | `question_rh` | Réponse citant ses sources, ou refus motivé | assistant-rh-pme |
+| `chercher_article` | Cherche un article du catalogue fournisseurs (prix, délai, stock) | — (SQLite local) |
+| `preparer_commande` | Brouillon de commande chez un fournisseur, récapitulatif à lire au gérant ; rien n'est enregistré | — |
+| `confirmer_commande` | Enregistre le brouillon en commande « à transmettre » (rien n'est envoyé). **Déclaré seulement si** `PME_SECRET_CONFIRMATION` ou `PME_COMMANDES_DESKTOP=1` est réglé | — |
+| `lister_commandes` | Commandes enregistrées | — |
+| `ajouter_tache`, `lister_taches`, `terminer_tache`, `reporter_tache` | Liste de tâches de l'atelier, avec échéance (date AAAA-MM-JJ) | — |
 | `bilan` | Appels, durée, coût des agents, ce qui attend une validation humaine | — |
 | `reinitialiser_demo` | Remet la démo à zéro | — |
+
+**Confirmer une commande, la garantie.** Une commande n'est enregistrée qu'avec un jeton HMAC-SHA256 de l'identifiant du brouillon, calculé avec `PME_SECRET_CONFIRMATION` : le modèle ne le voit jamais, c'est l'application vocale qui le fournit quand le gérant a dit qu'il confirme. Avec `PME_COMMANDES_DESKTOP=1` (Claude Desktop, sans secret), il n'y a pas de jeton : la garantie repose sur l'approbation de chaque appel par l'utilisateur dans Claude Desktop. Sans l'un ni l'autre, l'outil `confirmer_commande` n'existe pas. Un brouillon expire au bout de 10 minutes ou dès qu'un autre est préparé ; un email ne peut ni commander ni créer de tâche. `PME_MODE` (`reel` par défaut, `rejoue`) est lu ici et sert à la démo en ligne.
 
 Et une invite MCP, **« Matinée à l'Atelier Lumière »**, qui lance la scène en un clic.
 

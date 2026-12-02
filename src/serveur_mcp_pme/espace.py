@@ -4,6 +4,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
+from serveur_mcp_pme import commandes, taches
 from serveur_mcp_pme.config import Config
 from serveur_mcp_pme.journal import Journal
 from serveur_mcp_pme.lanceur import lancer
@@ -34,12 +35,14 @@ class Chemins:
     deposees: Path
     base_factures: Path
     base_relances: Path
+    base_commandes: Path
 
 
 def chemins(config: Config) -> Chemins:
     e = config.espace
     return Chemins(boite=e / "boite", brouillons=e / "brouillons", pieces_jointes=e / "pieces_jointes",
-                   deposees=e / "relances_deposees", base_factures=e / "factures.db", base_relances=e / "relances.db")
+                   deposees=e / "relances_deposees", base_factures=e / "factures.db", base_relances=e / "relances.db",
+                   base_commandes=e / "commandes.db")
 
 
 def entree_relances(c: Chemins, config: Config) -> dict:
@@ -66,6 +69,8 @@ def reinitialiser(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
         shutil.copy(source / nom, c.boite / nom)
     for fichier in sorted((config.depot / "demo" / "emails").glob("*.eml")):
         shutil.copy(fichier, c.boite / fichier.name)
+    commandes.creer_base(c.base_commandes, config.catalogue)
+    taches.creer_table(c.base_commandes)
     journal.vider()
     (e / PRET).write_text("ok\n")
     return c
@@ -75,4 +80,7 @@ def assurer(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
     c = chemins(config)
     if not (config.espace / PRET).exists():
         return reinitialiser(config, journal, lanceur=lanceur)
+    if not c.base_commandes.exists():  # espace créé avant l'arrivée des commandes : on ajoute la base sans toucher au reste
+        commandes.creer_base(c.base_commandes, config.catalogue)
+        taches.creer_table(c.base_commandes)
     return c
