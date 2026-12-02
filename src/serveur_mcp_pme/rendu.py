@@ -147,19 +147,26 @@ def taches_liste(liste: list[dict]) -> str:
     return "\n".join(f"- {tache(t)}" for t in liste)
 
 
+def _rejoues(n: int, rejoues: int) -> str:
+    if not rejoues:
+        return ""
+    return " (rejoué)" if rejoues == n else f" (dont {rejoues} rejoué(s))"
+
+
 def bilan(lignes: list[dict], attente: dict[str, int]) -> str:
     total = sum(l["cout_usd"] for l in lignes)
     duree = sum(l["duree_s"] for l in lignes)
-    erreurs = sum(1 for l in lignes if l["statut"] != "ok")
-    par_outil: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0])
+    erreurs = sum(1 for l in lignes if l["statut"] not in ("ok", "rejoue"))
+    par_outil: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0])
     for l in lignes:
         p = par_outil[l["outil"]]
         p[0] += 1
         p[1] += l["cout_usd"]
         p[2] += l["duree_s"]
+        p[3] += l["statut"] == "rejoue"
     texte = [MENTION_COUT,
              f"{len(lignes)} appels ({erreurs} en erreur), {duree:.1f} s d'agents, coût total {total:.3f} $."]
-    texte += [f"- {o} : {n} appel(s), {c:.3f} $, {d:.1f} s" for o, (n, c, d) in par_outil.items()]
+    texte += [f"- {o} : {n} appel(s){_rejoues(n, r)}, {c:.3f} $, {d:.1f} s" for o, (n, c, d, r) in par_outil.items()]
     en_attente = {k: v for k, v in attente.items() if v}
     texte.append("En attente d'une validation humaine :" if en_attente else "Rien n'attend de validation humaine.")
     texte += [f"- {k} : {v}" for k, v in en_attente.items()]

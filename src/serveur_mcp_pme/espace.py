@@ -62,6 +62,12 @@ def reinitialiser(config: Config, journal: Journal, lanceur=lancer) -> Chemins:
     (e / MARQUEUR).write_text("Espace de démo de serveur-mcp-pme : recréé par reinitialiser_demo.\n")
     for dossier in (c.boite, c.brouillons, c.pieces_jointes, c.deposees):
         dossier.mkdir(parents=True)
+    if config.mode == "rejoue":  # démo en ligne : ni projet voisin ni worker, une boîte vide
+        commandes.creer_base(c.base_commandes, config.catalogue)
+        taches.creer_table(c.base_commandes)
+        journal.vider()
+        (e / PRET).write_text("ok\n")
+        return c
     # Le seed d'agent-relances vide la boîte avant d'y écrire ses réponses : les emails de démo sont copiés après.
     lanceur(config, "relances", "relances", {"action": "seed", **entree_relances(c, config)})
     source = config.dossier("emails") / "inbox"

@@ -17,6 +17,8 @@ from serveur_mcp_pme.lanceur import ErreurWorker, lancer
 EXT_FACTURE = (".pdf", ".png", ".jpg", ".jpeg")
 QUESTION_MAX = 1000
 TEXTE_MAX = 300
+ENTETE_REJOUE = "(rejoué : résultat enregistré d'une vraie exécution)"
+INDISPONIBLE = "Indisponible dans la démo en ligne : cet outil a besoin des vrais agents."
 
 
 def _fichier(chemin: str, extensions: tuple[str, ...]) -> Path:
@@ -98,6 +100,17 @@ class Outils:
         self.journal.ajouter(outil, duree, cout, "ok")
         return resultat
 
+    def _rejoue(self, outil: str) -> str:
+        """Démo en ligne : rend le résultat enregistré d'une vraie exécution, sans worker, coût 0."""
+        t0 = time.monotonic()
+        try:
+            texte = (self.config.depot / "demo" / "rejoue" / f"{outil}.txt").read_text(encoding="utf-8")
+        except OSError:
+            self.journal.ajouter(outil, 0.0, 0.0, "erreur", "résultat enregistré introuvable")
+            raise ToolError("Résultat enregistré introuvable pour la démo en ligne.") from None
+        self.journal.ajouter(outil, time.monotonic() - t0, 0.0, "rejoue")
+        return f"{ENTETE_REJOUE}\n{texte}"
+
     def _entree_emails(self, c: espace.Chemins) -> dict:
         return {"brouillons": str(c.brouillons), "pieces_jointes": str(c.pieces_jointes),
                 "base_factures": str(c.base_factures), "date": self.config.date.isoformat()}
@@ -115,6 +128,8 @@ class Outils:
 
     @_appel
     def verifier_facture(self, chemin: str) -> str:
+        if self.config.mode == "rejoue":
+            raise ToolError(INDISPONIBLE)
         p = _fichier(chemin, EXT_FACTURE)
         c = self._chemins()
         r = self._appeler("verifier_facture", "factures", "factures",
@@ -125,6 +140,8 @@ class Outils:
 
     @_appel
     def trier_boite(self, dossier: str | None = None) -> str:
+        if self.config.mode == "rejoue":
+            return self._rejoue("trier_boite")
         c = self._chemins()
         cible = Path(dossier).expanduser() if dossier else c.boite
         if not cible.is_dir():
@@ -136,6 +153,8 @@ class Outils:
 
     @_appel
     def trier_email(self, chemin: str) -> str:
+        if self.config.mode == "rejoue":
+            raise ToolError(INDISPONIBLE)
         p = _fichier(chemin, (".eml",))
         c = self._chemins()
         r = self._appeler("trier_email", "emails", "emails",
@@ -145,6 +164,8 @@ class Outils:
 
     @_appel
     def preparer_relances(self) -> str:
+        if self.config.mode == "rejoue":
+            return self._rejoue("preparer_relances")
         c = self._chemins()
         r = self._appeler("preparer_relances", "relances", "relances",
                           {"action": "preparer", **espace.entree_relances(c, self.config)})
@@ -153,6 +174,8 @@ class Outils:
 
     @_appel
     def lire_reponses_relances(self) -> str:
+        if self.config.mode == "rejoue":
+            return self._rejoue("lire_reponses_relances")
         c = self._chemins()
         r = self._appeler("lire_reponses_relances", "relances", "relances",
                           {"action": "reponses", **espace.entree_relances(c, self.config)})
