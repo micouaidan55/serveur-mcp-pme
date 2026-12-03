@@ -1,6 +1,7 @@
 """Les outils de la suite PME : valident l'entrée, lancent le bon worker, journalisent et rendent un texte court."""
 
 import functools
+import re
 import sqlite3
 import time
 import threading
@@ -46,6 +47,13 @@ def _lignes(lignes) -> list[commandes.Ligne]:
         vues.add(ligne["ref"])
         demandees.append(commandes.Ligne(ligne["ref"], q))
     return demandees
+
+
+def _compte(valeur) -> str:
+    """L'identifiant d'un compte vient de chercher_compte : on refuse tout ce qui n'y ressemble pas."""
+    if not isinstance(valeur, str) or not re.fullmatch(r"[^\x00-\x1f\x7f]{1,120}", valeur):
+        raise ToolError("Indique l'identifiant du compte rendu par chercher_compte.")
+    return valeur
 
 
 def _echeance(valeur, obligatoire: bool = False) -> date | None:
@@ -275,6 +283,28 @@ class Outils:
             jour = _echeance(echeance, obligatoire=True)
             return "Tâche reportée. " + rendu.tache(taches.reporter(self._chemins().base_commandes, id, jour))
         return self._local("reporter_tache", travail)
+
+    # --- Salesforce : lecture seule, pas d'IA, coût 0 ---
+
+    def _salesforce(self, outil: str, entree: dict) -> dict:
+        if self.config.mode == "rejoue":
+            raise ToolError(INDISPONIBLE)
+        self._chemins()
+        return self._appeler(outil, "salesforce", "salesforce", {"action": outil, "outil": outil, **entree})
+
+    @_appel
+    def chercher_compte(self, texte: str) -> str:
+        if not isinstance(texte, str) or not 2 <= len(" ".join(texte.split())) <= 80:
+            raise ToolError("Indique 2 à 80 caractères du nom du compte à chercher.")
+        return rendu.comptes(self._salesforce("chercher_compte", {"texte": texte}))
+
+    @_appel
+    def impayes_client(self, compte: str) -> str:
+        return rendu.impayes_crm(self._salesforce("impayes_client", {"compte": _compte(compte)}))
+
+    @_appel
+    def demandes_client(self, compte: str) -> str:
+        return rendu.demandes_crm(self._salesforce("demandes_client", {"compte": _compte(compte)}))
 
     def bilan(self) -> str:
         return rendu.bilan(self.journal.lire(), self.attente)

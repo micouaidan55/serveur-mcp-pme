@@ -62,6 +62,14 @@ DESCRIPTIONS = {
     "lister_taches": "Liste les tâches en cours, les plus proches de l'échéance d'abord.",
     "terminer_tache": "Marque une tâche comme faite. Argument : id.",
     "reporter_tache": "Change l'échéance d'une tâche. Arguments : id, echeance (date AAAA-MM-JJ).",
+    "chercher_compte": "Cherche un compte client dans Salesforce par une partie du nom (lecture seule) : rend le nom, "
+                       "l'identifiant du compte (à passer aux deux outils suivants) et le nombre de factures "
+                       "impayées. Argument : texte (2 à 80 caractères).",
+    "impayes_client": "Liste les factures impayées d'un compte Salesforce : numéro, montant TTC, échéance, anomalies "
+                      "(lecture seule, ne modifie rien). Argument : compte, l'identifiant rendu par chercher_compte.",
+    "demandes_client": "Liste les demandes en cours d'un compte Salesforce : cas ouverts, relances non validées, "
+                       "réponses de clients à décider (lecture seule, ne décide rien). Argument : compte, "
+                       "l'identifiant rendu par chercher_compte.",
     "reinitialiser_demo": "Remet la démo à zéro (boîte de réception, bases, journal). À n'utiliser que si "
                           "l'utilisateur le demande.",
 }
@@ -143,6 +151,18 @@ def creer_serveur(config: Config | None = None, outils: Outils | None = None) ->
     @serveur.tool(description=DESCRIPTIONS["reporter_tache"])
     async def reporter_tache(id: int, echeance: str) -> str:
         return await _executer(outils.reporter_tache, id, echeance)
+
+    @serveur.tool(description=DESCRIPTIONS["chercher_compte"])
+    async def chercher_compte(texte: str) -> str:
+        return await _executer(outils.chercher_compte, texte)
+
+    @serveur.tool(description=DESCRIPTIONS["impayes_client"])
+    async def impayes_client(compte: str) -> str:
+        return await _executer(outils.impayes_client, compte)
+
+    @serveur.tool(description=DESCRIPTIONS["demandes_client"])
+    async def demandes_client(compte: str) -> str:
+        return await _executer(outils.demandes_client, compte)
 
     @serveur.prompt(name="matinee_atelier_lumiere", title="Matinée à l'Atelier Lumière",
                     description="Lance la scène de démo : tri, question RH, relances, réponses, bilan.")

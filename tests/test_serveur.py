@@ -13,7 +13,8 @@ from tests.exemples import resultats as ex
 
 NOMS = {"verifier_facture", "trier_boite", "trier_email", "preparer_relances", "lire_reponses_relances",
         "question_rh", "bilan", "reinitialiser_demo", "chercher_article", "preparer_commande", "lister_commandes",
-        "ajouter_tache", "lister_taches", "terminer_tache", "reporter_tache"}
+        "ajouter_tache", "lister_taches", "terminer_tache", "reporter_tache", "chercher_compte", "impayes_client",
+        "demandes_client"}
 REPONSES = {("factures", "verifier"): (ex.FACTURE, 0.010), ("emails", "trier_boite"): (ex.EMAILS, 0.005),
             ("emails", "trier_email"): (ex.EMAILS, 0.005), ("relances", "preparer"): (ex.RELANCES, 0.004),
             ("relances", "reponses"): (ex.REPONSES, 0.001), ("rh", "question"): (ex.RH, 0.018),

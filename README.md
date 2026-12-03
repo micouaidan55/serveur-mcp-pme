@@ -22,11 +22,12 @@ Les projets de la [suite PME](https://github.com/micouaidan55/agent-pme-suite) e
 ```mermaid
 flowchart LR
     U((Patron)) --> CD[Claude Desktop<br/>orchestre]
-    CD -- stdio MCP --> S[serveur-mcp-pme<br/>15 outils, 16 avec<br/>confirmer_commande ; journal, bilan]
+    CD -- stdio MCP --> S[serveur-mcp-pme<br/>18 outils, 19 avec<br/>confirmer_commande ; journal, bilan]
     S -- JSON stdin/stdout --> F[agent-factures<br/>son .venv]
     S --> E[agent-emails<br/>son .venv]
     S --> R[agent-relances<br/>son .venv]
     S --> H[assistant-rh-pme<br/>son .venv]
+    S --> SF[agent-salesforce<br/>son .venv, lecture seule]
     S --- D[(espace_demo/<br/>boîte, bases, brouillons)]
 ```
 
@@ -48,6 +49,7 @@ flowchart LR
 | `confirmer_commande` | Enregistre le brouillon en commande « à transmettre » (rien n'est envoyé). **Déclaré seulement si** `PME_SECRET_CONFIRMATION` ou `PME_COMMANDES_DESKTOP=1` est réglé | — |
 | `lister_commandes` | Commandes enregistrées | — |
 | `ajouter_tache`, `lister_taches`, `terminer_tache`, `reporter_tache` | Liste de tâches de l'atelier, avec échéance (date AAAA-MM-JJ) | — |
+| `chercher_compte`, `impayes_client`, `demandes_client` | Lecture seule du CRM Salesforce : trouver un compte (nom, identifiant, nombre d'impayés), ses factures impayées, ses demandes en cours (cas ouverts, relances non validées, réponses à décider). Requêtes `WITH USER_MODE`, rien n'est modifié. Besoin : l'organisation connectée par la Salesforce CLI (`sf org login web --alias atelier-lumiere`) | agent-salesforce |
 | `bilan` | Appels, durée, coût des agents, ce qui attend une validation humaine | — |
 | `reinitialiser_demo` | Remet la démo à zéro | — |
 

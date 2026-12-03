@@ -10,6 +10,7 @@ PROJETS: dict[str, str] = {
     "emails": "agent-emails",
     "relances": "agent-relances",
     "rh": "assistant-rh-pme",
+    "salesforce": "agent-salesforce",
 }
 ENTREPRISE = "Atelier Lumière SAS"
 DOMAINE = "atelier-lumiere.fr"
