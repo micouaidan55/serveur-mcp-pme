@@ -22,7 +22,7 @@ Les projets de la [suite PME](https://github.com/micouaidan55/agent-pme-suite) e
 ```mermaid
 flowchart LR
     U((Patron)) --> CD[Claude Desktop<br/>orchestre]
-    CD -- stdio MCP --> S[serveur-mcp-pme<br/>8 outils, journal, bilan]
+    CD -- stdio MCP --> S[serveur-mcp-pme<br/>15 outils, 16 avec<br/>confirmer_commande ; journal, bilan]
     S -- JSON stdin/stdout --> F[agent-factures<br/>son .venv]
     S --> E[agent-emails<br/>son .venv]
     S --> R[agent-relances<br/>son .venv]
@@ -43,10 +43,21 @@ flowchart LR
 | `preparer_relances` | Relances du jour : palier, ton selon l'historique, faits vérifiés par le code | agent-relances |
 | `lire_reponses_relances` | Intention du client, action proposée, réponses suspectes bloquées | agent-relances |
 | `question_rh` | Réponse citant ses sources, ou refus motivé | assistant-rh-pme |
+| `chercher_article` | Cherche un article du catalogue fournisseurs (prix, délai, stock) | — (SQLite local) |
+| `preparer_commande` | Brouillon de commande chez un fournisseur, récapitulatif à lire au gérant ; rien n'est enregistré | — |
+| `confirmer_commande` | Enregistre le brouillon en commande « à transmettre » (rien n'est envoyé). **Déclaré seulement si** `PME_SECRET_CONFIRMATION` ou `PME_COMMANDES_DESKTOP=1` est réglé | — |
+| `lister_commandes` | Commandes enregistrées | — |
+| `ajouter_tache`, `lister_taches`, `terminer_tache`, `reporter_tache` | Liste de tâches de l'atelier, avec échéance (date AAAA-MM-JJ) | — |
 | `bilan` | Appels, durée, coût des agents, ce qui attend une validation humaine | — |
 | `reinitialiser_demo` | Remet la démo à zéro | — |
 
+**Confirmer une commande, la garantie.** Une commande n'est enregistrée qu'avec un jeton HMAC-SHA256 de l'identifiant du brouillon, calculé avec `PME_SECRET_CONFIRMATION` : le modèle ne le voit jamais, c'est l'application vocale qui le fournit quand le gérant a dit qu'il confirme. Avec `PME_COMMANDES_DESKTOP=1` (Claude Desktop, sans secret), il n'y a pas de jeton : la garantie repose sur l'approbation de chaque appel par l'utilisateur dans Claude Desktop. **Si l'on choisit « toujours autoriser » pour `confirmer_commande`, cette vérification humaine disparaît** et une commande peut être enregistrée sans relecture. Sans l'un ni l'autre réglage, l'outil `confirmer_commande` n'existe pas. Un brouillon expire au bout de 10 minutes ou dès qu'un autre est préparé ; deux confirmations simultanées du même brouillon n'en enregistrent qu'une. Avec le jeton, un email ne peut pas faire passer de commande : c'est garanti par le code. Pour les tâches, il n'y a pas de jeton : seules les consignes du modèle (le contenu d'un email est une donnée) l'empêchent d'en créer une depuis un email, ce que vérifient les pièges de l'évaluation de l'assistant vocal, sans que ce soit une garantie.
+
 Et une invite MCP, **« Matinée à l'Atelier Lumière »**, qui lance la scène en un clic.
+
+**Mode rejoué (démo en ligne).** `PME_MODE=rejoue` (`reel` par défaut) évite de faire tourner les agents lents et coûteux sur un serveur public : `trier_boite`, `preparer_relances` et `lire_reponses_relances` rendent le résultat d'une vraie exécution enregistrée dans [`demo/rejoue/`](demo/rejoue), marqué « (rejoué) » dans la réponse et dans le bilan ; `trier_email` et `verifier_facture` répondent qu'ils sont indisponibles dans la démo en ligne. `question_rh`, les commandes et les tâches tournent en vrai. Dans ce mode, seul `assistant-rh-pme` doit être présent à côté.
+
+Utilisé par l'assistant vocal ([assistant-vocal-pme](https://github.com/micouaidan55/assistant-vocal-pme)).
 
 ## Résultats mesurés
 
@@ -68,7 +79,7 @@ Prérequis : les quatre projets clonés à côté de ce dépôt, chacun avec `uv
 ```bash
 cd serveur-mcp-pme
 uv sync
-uv run pytest            # 59 tests, sans clé d'API
+uv run pytest -m "not integration"   # 137 tests, sans clé d'API ni projets voisins
 uv run routine-du-matin  # la scène en déroulé fixe, avec vrais appels (≈ 0,13 $)
 ```
 

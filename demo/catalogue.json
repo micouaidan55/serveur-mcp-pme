@@ -1,0 +1,304 @@
+{
+  "fournisseurs": [
+    {
+      "nom": "Laitons du Rhône",
+      "email": "commandes@laitons-rhone.fr",
+      "franco_ht": 300.0,
+      "habituel": true,
+      "famille": "laiton-verre"
+    },
+    {
+      "nom": "Verrerie des Monts",
+      "email": "ventes@verrerie-monts.fr",
+      "franco_ht": 250.0,
+      "habituel": false,
+      "famille": "laiton-verre"
+    },
+    {
+      "nom": "Électro Gerland",
+      "email": "pro@electro-gerland.fr",
+      "franco_ht": 200.0,
+      "habituel": true,
+      "famille": "electricite"
+    },
+    {
+      "nom": "Lumitech Pro",
+      "email": "achats@lumitech-pro.fr",
+      "franco_ht": 150.0,
+      "habituel": false,
+      "famille": "electricite"
+    }
+  ],
+  "articles": [
+    {
+      "ref": "LAI-TUBE10",
+      "libelle": "Tube laiton brut 10 mm, 1 m",
+      "fournisseur": "Laitons du Rhône",
+      "prix_ht": 6.8,
+      "unite": "pièce",
+      "delai_jours": 7,
+      "stock_atelier": 40
+    },
+    {
+      "ref": "LAI-TUBE12",
+      "libelle": "Tube laiton brut 12 mm, 1 m",
+      "fournisseur": "Laitons du Rhône",
+      "prix_ht": 8.2,
+      "unite": "pièce",
+      "delai_jours": 7,
+      "stock_atelier": 25
+    },
+    {
+      "ref": "LAI-BRAS30",
+      "libelle": "Bras de suspension laiton 30 cm",
+      "fournisseur": "Laitons du Rhône",
+      "prix_ht": 12.5,
+      "unite": "pièce",
+      "delai_jours": 10,
+      "stock_atelier": 18
+    },
+    {
+      "ref": "LAI-ROS80",
+      "libelle": "Rosace laiton brossé 80 mm",
+      "fournisseur": "Laitons du Rhône",
+      "prix_ht": 4.9,
+      "unite": "pièce",
+      "delai_jours": 7,
+      "stock_atelier": 60
+    },
+    {
+      "ref": "LAI-ROS120",
+      "libelle": "Rosace laiton vieilli 120 mm",
+      "fournisseur": "Laitons du Rhône",
+      "prix_ht": 7.4,
+      "unite": "pièce",
+      "delai_jours": 7,
+      "stock_atelier": 32
+    },
+    {
+      "ref": "LAI-VIS-M8",
+      "libelle": "Vis laiton M8, boîte de 50",
+      "fournisseur": "Laitons du Rhône",
+      "prix_ht": 9.6,
+      "unite": "boîte",
+      "delai_jours": 5,
+      "stock_atelier": 14
+    },
+    {
+      "ref": "LAI-CHAINE",
+      "libelle": "Chaîne laiton, mètre",
+      "fournisseur": "Laitons du Rhône",
+      "prix_ht": 5.3,
+      "unite": "mètre",
+      "delai_jours": 10,
+      "stock_atelier": 80
+    },
+    {
+      "ref": "VER-SOUF-A",
+      "libelle": "Globe en verre soufflé opale 20 cm",
+      "fournisseur": "Verrerie des Monts",
+      "prix_ht": 28.0,
+      "unite": "pièce",
+      "delai_jours": 15,
+      "stock_atelier": 12
+    },
+    {
+      "ref": "VER-SOUF-B",
+      "libelle": "Globe en verre soufflé fumé 25 cm",
+      "fournisseur": "Verrerie des Monts",
+      "prix_ht": 34.5,
+      "unite": "pièce",
+      "delai_jours": 15,
+      "stock_atelier": 9
+    },
+    {
+      "ref": "VER-SOUF-C",
+      "libelle": "Tulipe en verre soufflé ambré",
+      "fournisseur": "Verrerie des Monts",
+      "prix_ht": 19.8,
+      "unite": "pièce",
+      "delai_jours": 12,
+      "stock_atelier": 20
+    },
+    {
+      "ref": "VER-DEPOLI",
+      "libelle": "Abat-jour verre dépoli 18 cm",
+      "fournisseur": "Verrerie des Monts",
+      "prix_ht": 16.4,
+      "unite": "pièce",
+      "delai_jours": 12,
+      "stock_atelier": 15
+    },
+    {
+      "ref": "VER-CLAIR",
+      "libelle": "Cloche verre clair 15 cm",
+      "fournisseur": "Verrerie des Monts",
+      "prix_ht": 13.9,
+      "unite": "pièce",
+      "delai_jours": 10,
+      "stock_atelier": 26
+    },
+    {
+      "ref": "VER-STRIE",
+      "libelle": "Diffuseur verre strié 22 cm",
+      "fournisseur": "Verrerie des Monts",
+      "prix_ht": 22.7,
+      "unite": "pièce",
+      "delai_jours": 14,
+      "stock_atelier": 11
+    },
+    {
+      "ref": "DOU-E27",
+      "libelle": "Douille E27 porcelaine",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 2.4,
+      "unite": "pièce",
+      "delai_jours": 4,
+      "stock_atelier": 150
+    },
+    {
+      "ref": "DOU-E14",
+      "libelle": "Douille E14 porcelaine",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 1.9,
+      "unite": "pièce",
+      "delai_jours": 4,
+      "stock_atelier": 120
+    },
+    {
+      "ref": "DOU-GU10",
+      "libelle": "Douille GU10 céramique",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 1.6,
+      "unite": "pièce",
+      "delai_jours": 4,
+      "stock_atelier": 90
+    },
+    {
+      "ref": "DOU-E27-LAI",
+      "libelle": "Douille E27 laiton avec interrupteur",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 5.1,
+      "unite": "pièce",
+      "delai_jours": 5,
+      "stock_atelier": 35
+    },
+    {
+      "ref": "CAB-TEXT-N",
+      "libelle": "Câble textile noir 2x0,75, mètre",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 2.8,
+      "unite": "mètre",
+      "delai_jours": 6,
+      "stock_atelier": 200
+    },
+    {
+      "ref": "CAB-TEXT-B",
+      "libelle": "Câble textile blanc 2x0,75, mètre",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 2.8,
+      "unite": "mètre",
+      "delai_jours": 6,
+      "stock_atelier": 150
+    },
+    {
+      "ref": "CAB-TEXT-O",
+      "libelle": "Câble textile ocre 2x0,75, mètre",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 3.1,
+      "unite": "mètre",
+      "delai_jours": 6,
+      "stock_atelier": 90
+    },
+    {
+      "ref": "CAB-DIM",
+      "libelle": "Variateur de câble en ligne",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 6.5,
+      "unite": "pièce",
+      "delai_jours": 5,
+      "stock_atelier": 28
+    },
+    {
+      "ref": "LED-E27-8",
+      "libelle": "Ampoule LED E27 8 W filament",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 3.9,
+      "unite": "pièce",
+      "delai_jours": 5,
+      "stock_atelier": 240
+    },
+    {
+      "ref": "LED-E27-12",
+      "libelle": "Ampoule LED E27 12 W globe",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 5.7,
+      "unite": "pièce",
+      "delai_jours": 5,
+      "stock_atelier": 130
+    },
+    {
+      "ref": "LED-E14-4",
+      "libelle": "Ampoule LED E14 4 W flamme",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 2.9,
+      "unite": "pièce",
+      "delai_jours": 5,
+      "stock_atelier": 160
+    },
+    {
+      "ref": "LED-GU10-5",
+      "libelle": "Ampoule LED GU10 5 W",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 2.5,
+      "unite": "pièce",
+      "delai_jours": 5,
+      "stock_atelier": 110
+    },
+    {
+      "ref": "LED-RUBAN",
+      "libelle": "Ruban LED 3000 K, 5 m",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 14.8,
+      "unite": "pièce",
+      "delai_jours": 8,
+      "stock_atelier": 22
+    },
+    {
+      "ref": "LED-DRIVER",
+      "libelle": "Alimentation LED 12 V 30 W",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 11.2,
+      "unite": "pièce",
+      "delai_jours": 8,
+      "stock_atelier": 16
+    },
+    {
+      "ref": "LED-E27-AMB",
+      "libelle": "Ampoule LED E27 ambrée 6 W",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 4.6,
+      "unite": "pièce",
+      "delai_jours": 5,
+      "stock_atelier": 75
+    },
+    {
+      "ref": "ELE-CHEVILLE",
+      "libelle": "Cheville crochet plafond, lot de 10",
+      "fournisseur": "Lumitech Pro",
+      "prix_ht": 3.4,
+      "unite": "lot",
+      "delai_jours": 4,
+      "stock_atelier": 45
+    },
+    {
+      "ref": "ELE-BORNE",
+      "libelle": "Bornes de connexion, lot de 20",
+      "fournisseur": "Électro Gerland",
+      "prix_ht": 4.2,
+      "unite": "lot",
+      "delai_jours": 4,
+      "stock_atelier": 60
+    }
+  ]
+}

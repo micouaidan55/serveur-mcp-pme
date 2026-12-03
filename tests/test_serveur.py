@@ -12,7 +12,8 @@ from serveur_mcp_pme.serveur import creer_serveur
 from tests.exemples import resultats as ex
 
 NOMS = {"verifier_facture", "trier_boite", "trier_email", "preparer_relances", "lire_reponses_relances",
-        "question_rh", "bilan", "reinitialiser_demo"}
+        "question_rh", "bilan", "reinitialiser_demo", "chercher_article", "preparer_commande", "lister_commandes",
+        "ajouter_tache", "lister_taches", "terminer_tache", "reporter_tache"}
 REPONSES = {("factures", "verifier"): (ex.FACTURE, 0.010), ("emails", "trier_boite"): (ex.EMAILS, 0.005),
             ("emails", "trier_email"): (ex.EMAILS, 0.005), ("relances", "preparer"): (ex.RELANCES, 0.004),
             ("relances", "reponses"): (ex.REPONSES, 0.001), ("rh", "question"): (ex.RH, 0.018),
@@ -180,3 +181,17 @@ async def test_trier_email_compte_dans_le_bilan(config, tmp_path):
         await c.call_tool("trier_email", {"chemin": str(eml)})
         b = await c.call_tool("bilan", {})
     assert "brouillons de réponse : 1" in _texte(b)
+
+
+async def test_commandes_et_taches_par_le_protocole(config):
+    async with _client(config, FauxLanceur()) as c:
+        r = await c.call_tool("preparer_commande", {"lignes": [{"ref": "DOU-E27", "quantite": 20}]})
+        mauvais = await c.call_tool("preparer_commande", {"lignes": [{"ref": "DOU-E27", "quantite": "20"}]})
+        t = await c.call_tool("ajouter_tache", {"texte": "Appeler le verrier", "echeance": "2026-10-20"})
+        pas_une_date = await c.call_tool("ajouter_tache", {"texte": "x", "echeance": "demain"})
+        b = await c.call_tool("bilan", {})
+    assert _texte(r).startswith("BROUILLON ") and not r.is_error
+    assert mauvais.is_error and "entier" in _texte(mauvais)
+    assert not t.is_error and "20/10/2026" in _texte(t)
+    assert pas_une_date.is_error
+    assert "commandes en brouillon : 1" in _texte(b)
